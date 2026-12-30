@@ -4,3 +4,8 @@ version = 1
 [org]
 repo = "epatel/ast-repo"
 set = "python-service"
+
+[tools]
+add = [
+    "org:card/code-health",
+]

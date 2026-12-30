@@ -14,6 +14,14 @@ tablet over SSH.
 
 `mac/` is the Python MCP server, `tablet/` the Go app. A change in `mac/` takes effect after a restart of Claude Code.
 
+## Code health
+
+- Before committing, run `aihealth delta` and fix new or worsened smells it reports in code you
+  touched (exit code 1 = health degraded).
+- `aihealth scan .` gives an overview of the codebase.
+- Install once per person (needs Python 3.11+), v0.10.0:
+  `uv tool install "git+https://github.com/epatel/ai-health@1e84e2788f3c2e715f6c7f25623e5a276b062e4f"`
+
 ## Cards
 
 @CARDS.md

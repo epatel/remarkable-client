@@ -84,6 +84,14 @@
       "tree": "1e60f5bf3ba0dfaf7dd81aad3a8c4386e17d4f54",
       "trigger": "adding, changing or updating a skill, command, script or card"
     },
+    "org:card/code-health": {
+      "commit": "8cd18eb36a0acf9b1459515288046ed130d73c5a",
+      "dest": "cards/code-health.md",
+      "hash": "sha256:cf1355faa8d99845115eed4c8400ecdcb7048a01e158ee8153490da1085ccba4",
+      "path": "cards/code-health.md",
+      "tree": "f73e005f24fe2c749d9a1afa6284898bbb028034",
+      "trigger": "setting up or updating aihealth code-health feedback (hooks, MCP, pinned install)"
+    },
     "org:command/check-agent-docs": {
       "commit": "8cd18eb36a0acf9b1459515288046ed130d73c5a",
       "dest": ".claude/commands/check-agent-docs.md",
