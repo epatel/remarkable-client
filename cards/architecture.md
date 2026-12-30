@@ -30,6 +30,13 @@ flowchart LR
 The Mac always opens the connection. The tablet can be on another network behind a router, so it
 may not be able to reach the Mac, and it needs no extra open port.
 
+## Registration
+
+`make install` registers `mac/server.py` at user scope under the name `remarkable`, so every project
+has it. In this repo `.mcp.json` uses the same name and takes precedence. Keep the two names equal:
+the start flag `server:remarkable` refers to them. The server runs from this folder with any working
+directory, so find its files from `ROOT`, never from the current directory.
+
 ## Messages
 
 One JSON object per line on the app's stdin and stdout. `png` and `pages` are base64.
