@@ -1,0 +1,11 @@
+# Drawings received from the tablet
+/drawings/
+
+# Compiled tablet app
+/tablet/build/
+
+__pycache__/
+.DS_Store
+
+# Addresses of your own tablet
+/hosts.local
