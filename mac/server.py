@@ -43,7 +43,13 @@ mcp = FastMCP(
         "they close the app or say they are done. Their handwriting is the user talking to "
         "you. They have a thin pen, a thick marker and a gray pen, which is meant for annotations. "
         "A <channel source=\"remarkable\"> event means they pressed Send while you were "
-        "not waiting: call wait_for_drawing to get the drawing, and answer with show_on_tablet."
+        "not waiting: call wait_for_drawing to get the drawing, and answer with show_on_tablet. "
+        "Writing by hand is slow, so when you need an answer, offer options they can circle "
+        "instead of asking them to write. Ask one thing at a time. When a picture says it better, "
+        "such as a preview or a diagram, show that and let them mark changes on it. "
+        "Read marks as edits: a circle or tick picks, a cross-out removes, an arrow moves. If you are not "
+        "sure what a mark or word says, show how you read it and ask, above all before doing "
+        "something that is hard to undo. Keep long details for the terminal."
     ),
 )
 outgoing = None  # stream to Claude Code, set while running
@@ -145,6 +151,11 @@ async def show_on_tablet(text: str = "", image_path: str = "") -> str:
     the user presses Exit. With no arguments it just opens the app on blank paper.
     The screen is grayscale e-ink, about 55 characters per line and 25 lines per page;
     longer text continues on more pages. Prefer short text and high-contrast line art.
+
+    To ask something, put the question and 2 to 5 short options on one page, each option on
+    its own line with an empty line between, so that a circle fits around one. Say "Circle one"
+    or "Circle all that apply". End with "Something else:" and leave the space below it empty
+    for handwriting.
 
     Args:
         text: Plain text. A line starting with "# " is a heading; no other markup, no emoji.
