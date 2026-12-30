@@ -14,8 +14,6 @@ const (
 
 	// From the i.MX EPDC driver's mxcfb.h.
 	mxcfbSendUpdate = 0x4048462E
-	waveDU          = 1 // fast, black and white only
-	waveGC16        = 2 // slower, grayscale
 	tempDraw        = 0x18
 	tempAmbient     = 0x1000
 
@@ -83,11 +81,6 @@ func (s *screen) show(img *image.Gray, r image.Rectangle, wave uint32, full bool
 		u.mode = 1
 	}
 	return ioctl(s.f.Fd(), mxcfbSendUpdate, unsafe.Pointer(&u))
-}
-
-type inputEvent struct {
-	typ, code uint16
-	value     int32
 }
 
 func openInput(path string) (*os.File, error) { return os.Open(path) }

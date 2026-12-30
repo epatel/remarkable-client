@@ -19,8 +19,10 @@ flowchart LR
 - `mac/pages.py`: lays out Claude's text and pictures as page images on the Mac. The tablet only
   receives finished pictures, so layout and font changes need no new tablet build. The fonts are
   macOS system fonts, and they have no emoji.
-- `tablet/`: the drawing app in Go. `ui.go` is plain drawing and page logic that also runs in
-  tests on the Mac. `device_linux.go` is screen and input. `main_linux.go` is the event loop.
+- `tablet/`: the drawing app in Go. `ui.go` is drawing and pages. `app.go` is the event loop and
+  what each pen, finger, button and message event does. Both also run in tests on the Mac, so keep
+  device access out of them. `device_linux.go` is screen and input. `main_linux.go` opens the
+  devices and the connection, and starts the loop.
 
 The Mac always opens the connection. The tablet can be on another network behind a router, so it
 may not be able to reach the Mac, and it needs no extra open port.
