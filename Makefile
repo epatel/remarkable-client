@@ -10,8 +10,9 @@ menu:
 	echo "5 make tools_update         - update the agent tools, then show what changed"
 	echo "6 make update_phony         - update .PHONY in Makefile"
 
+# Runs the choice directly, not through a pipe: Claude Code needs the terminal as its stdin.
 select:
-	read -p ">>> " P ; "$(MAKE)" --no-print-directory menu | grep "^$$P " | cut -d ' ' -f2-3 | bash
+	read -p ">>> " P ; CMD=$$("$(MAKE)" --no-print-directory menu | grep "^$$P " | cut -d ' ' -f2-3) ; $$CMD
 
 .SILENT:
 
@@ -20,9 +21,8 @@ select:
 # The tablet is a 32-bit ARM Linux machine.
 ARM := CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7
 
-# /dev/tty: from the menu, stdin is a pipe, and Claude Code needs the terminal.
 start: build
-	claude --dangerously-load-development-channels server:remarkable </dev/tty
+	claude --dangerously-load-development-channels server:remarkable
 
 build:
 	cd tablet && $(ARM) go build -ldflags='-s -w' -o build/claude-draw .
