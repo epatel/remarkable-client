@@ -169,21 +169,26 @@ func (u *ui) prev() {
 	}
 }
 
-// add appends a page without switching to it. When full it drops the oldest
-// page that holds nothing unsent and isn't on screen.
+// add appends a page without switching to it.
 func (u *ui) add(bg *image.Gray) {
 	if len(u.pages) >= maxPages {
-		for i, p := range u.pages {
-			if !p.unsent && i != u.cur {
-				u.pages = append(u.pages[:i], u.pages[i+1:]...)
-				if i < u.cur {
-					u.cur--
-				}
-				break
-			}
-		}
+		u.dropOldest()
 	}
 	u.pages = append(u.pages, &page{bg: bg})
+}
+
+// dropOldest removes the oldest page that holds nothing unsent and isn't on screen.
+func (u *ui) dropOldest() {
+	for i, p := range u.pages {
+		if p.unsent || i == u.cur {
+			continue
+		}
+		u.pages = append(u.pages[:i], u.pages[i+1:]...)
+		if i < u.cur {
+			u.cur--
+		}
+		return
+	}
 }
 
 // addPictures appends Claude's pages and shows the first of them.
@@ -279,33 +284,37 @@ func (u *ui) stamp(a, b point, tl *tool, clip image.Rectangle) image.Rectangle {
 	var dirty image.Rectangle
 	for i := 0; i <= n; i++ {
 		t := float64(i) / float64(n)
-		dirty = dirty.Union(u.disc(a.x+(b.x-a.x)*t, a.y+(b.y-a.y)*t, a.r+(b.r-a.r)*t, tl, clip))
+		center := point{a.x + (b.x-a.x)*t, a.y + (b.y-a.y)*t, a.r + (b.r-a.r)*t}
+		dirty = dirty.Union(u.disc(center, tl, clip))
 	}
 	return dirty
 }
 
-func (u *ui) disc(cx, cy, r float64, t *tool, clip image.Rectangle) image.Rectangle {
-	bg := u.page().bg
-	box := image.Rect(int(cx-r), int(cy-r), int(cx+r)+2, int(cy+r)+2).Intersect(clip)
+func (u *ui) disc(c point, t *tool, clip image.Rectangle) image.Rectangle {
+	box := image.Rect(int(c.x-c.r), int(c.y-c.r), int(c.x+c.r)+2, int(c.y+c.r)+2).Intersect(clip)
 	for y := box.Min.Y; y < box.Max.Y; y++ {
 		for x := box.Min.X; x < box.Max.X; x++ {
-			dx, dy := float64(x)-cx, float64(y)-cy
-			if dx*dx+dy*dy <= r*r {
-				if t.dither && (x+y)%2 != 0 {
-					continue
-				}
-				v := uint8(0)
-				if t.erase {
-					v = 255
-					if bg != nil {
-						v = bg.Pix[(y-toolbarH)*bg.Stride+x]
-					}
-				}
-				u.img.Pix[y*u.img.Stride+x] = v
+			dx, dy := float64(x)-c.x, float64(y)-c.y
+			if dx*dx+dy*dy <= c.r*c.r && t.marks(x, y) {
+				u.img.Pix[y*u.img.Stride+x] = u.inkAt(x, y, t)
 			}
 		}
 	}
 	return box
+}
+
+// marks reports whether the tool changes this pixel when it passes over it.
+func (t *tool) marks(x, y int) bool { return !t.dither || (x+y)%2 == 0 }
+
+// inkAt is what the tool leaves on a pixel: black, or for the eraser what was there before.
+func (u *ui) inkAt(x, y int, t *tool) uint8 {
+	if !t.erase {
+		return 0
+	}
+	if bg := u.page().bg; bg != nil {
+		return bg.Pix[(y-toolbarH)*bg.Stride+x]
+	}
+	return 255
 }
 
 func (u *ui) clear() {
@@ -332,18 +341,26 @@ func (u *ui) redraw() {
 	} else {
 		u.fill(canvasRect(), 255)
 	}
-	start := 0
-	for i, o := range pg.ops {
-		if o.clear {
-			start = i + 1
+	for _, o := range pg.visible() {
+		u.drawStroke(o)
+	}
+}
+
+// visible returns the strokes since the last clear.
+func (p *page) visible() []op {
+	for i := len(p.ops) - 1; i >= 0; i-- {
+		if p.ops[i].clear {
+			return p.ops[i+1:]
 		}
 	}
-	for _, o := range pg.ops[start:] {
-		prev := o.points[0]
-		for _, p := range o.points {
-			u.segment(prev, p, o.tool)
-			prev = p
-		}
+	return p.ops
+}
+
+func (u *ui) drawStroke(o op) {
+	prev := o.points[0]
+	for _, p := range o.points {
+		u.segment(prev, p, o.tool)
+		prev = p
 	}
 }
 
