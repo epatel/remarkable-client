@@ -12,9 +12,11 @@ type message struct {
 	Text string `json:"text,omitempty"`
 	PNG  []byte `json:"png,omitempty"`
 
-	Pages   [][]byte `json:"pages,omitempty"`    // show: pictures from Claude
-	Page    int      `json:"page,omitempty"`     // drawing: page number
-	OnReply bool     `json:"on_reply,omitempty"` // drawing: made on top of Claude's picture
+	Pages   [][]byte      `json:"pages,omitempty"`    // show: pictures from Claude
+	Boxes   [][]*checkbox `json:"boxes,omitempty"`    // show: checkboxes on each picture
+	Page    int           `json:"page,omitempty"`     // drawing: page number
+	OnReply bool          `json:"on_reply,omitempty"` // drawing: made on top of Claude's picture
+	Ticked  []string      `json:"ticked,omitzero"`    // drawing: labels; absent if the page has no boxes
 }
 
 type inputEvent struct {
@@ -36,6 +38,7 @@ const (
 
 	flushEvery = 10 * time.Millisecond
 	palmGuard  = 700 * time.Millisecond
+	tapLimit   = 400 * time.Millisecond // a longer touch on a page may be a resting palm
 	idleLimit  = 30 * time.Minute
 )
 
@@ -60,8 +63,9 @@ type penState struct {
 }
 
 type fingerState struct {
-	x, y float64 // on the screen
-	down bool
+	x, y  float64 // on the screen
+	down  bool
+	since time.Time
 }
 
 // app turns input into changes of the ui. Only one goroutine may use it.
@@ -158,14 +162,33 @@ func (a *app) penDown() {
 	case a.pen.ignore:
 	case a.pen.drawing:
 		a.dirty = a.dirty.Union(a.ui.extendStroke(p))
-	case p.y < toolbarH:
-		a.pen.ignore = true
-		a.press(hit(p.x, p.y))
 	default:
-		a.pen.drawing = true
-		a.dirty = a.dirty.Union(a.ui.beginStroke(p, t))
+		a.penLands(p, t)
 	}
 }
+
+// penLands decides what this contact is for: a button, a checkbox or a stroke.
+func (a *app) penLands(p point, t *tool) {
+	if p.y < toolbarH {
+		a.pen.ignore = true
+		a.press(hit(p.x, p.y))
+		return
+	}
+	if c := a.ui.page().boxAtPen(image.Pt(int(p.x), int(p.y))); c != nil && a.canToggle(c, t) {
+		a.pen.ignore = true
+		a.toggle(c)
+		return
+	}
+	a.pen.drawing = true
+	a.dirty = a.dirty.Union(a.ui.beginStroke(p, t))
+}
+
+// canToggle keeps the eraser from ticking an empty box.
+func (a *app) canToggle(c *checkbox, t *tool) bool {
+	return !t.erase || a.ui.page().isTicked(c)
+}
+
+func (a *app) toggle(c *checkbox) { a.show(a.ui.toggle(c), waveGC16, false) }
 
 // penPoint is where the pen is on the screen. The digitizer is mounted sideways.
 func (a *app) penPoint(t *tool) point {
@@ -184,7 +207,7 @@ func (a *app) penUp() {
 	a.waiting = nil
 }
 
-// onTouch lets fingers press buttons, never draw, so a resting palm is harmless.
+// onTouch lets fingers press buttons and checkboxes, never draw, so a resting palm is harmless.
 func (a *app) onTouch(e inputEvent) {
 	a.lastUse = time.Now()
 	if e.typ != evAbs {
@@ -196,11 +219,31 @@ func (a *app) onTouch(e inputEvent) {
 	case mtY:
 		a.finger.y = screenH - float64(e.value)/a.ranges.touchY*screenH
 	case mtTracking:
-		lifted := a.finger.down && e.value < 0
-		a.finger.down = e.value >= 0
-		if lifted && !a.palmLikely() {
-			a.press(hit(a.finger.x, a.finger.y))
-		}
+		a.trackFinger(e.value >= 0)
+	}
+}
+
+func (a *app) trackFinger(down bool) {
+	if down == a.finger.down {
+		return
+	}
+	a.finger.down = down
+	if down {
+		a.finger.since = time.Now()
+	} else if !a.palmLikely() {
+		a.fingerTapped()
+	}
+}
+
+func (a *app) fingerTapped() {
+	x, y := a.finger.x, a.finger.y
+	if y < toolbarH {
+		a.press(hit(x, y))
+		return
+	}
+	c := a.ui.page().boxAtFinger(image.Pt(int(x), int(y)))
+	if c != nil && time.Since(a.finger.since) < tapLimit {
+		a.toggle(c)
 	}
 }
 
@@ -283,7 +326,7 @@ func (a *app) showAll() { a.show(a.ui.img.Rect, waveGC16, true) }
 func (a *app) setStatus(s string) { a.show(a.ui.setStatus(s), waveGC16, false) }
 
 func (a *app) showPages(m message) {
-	if err := a.ui.addPictures(m.Pages); err != nil {
+	if err := a.ui.addPictures(m.Pages, m.Boxes); err != nil {
 		log.Print("bad picture: ", err)
 		return
 	}
@@ -301,7 +344,7 @@ func (a *app) send(kind string) {
 	}
 	pg := a.ui.page()
 	select {
-	case a.out <- message{Type: kind, PNG: png, Page: a.ui.cur + 1, OnReply: pg.bg != nil}:
+	case a.out <- message{Type: kind, PNG: png, Page: a.ui.cur + 1, OnReply: pg.bg != nil, Ticked: pg.ticked()}:
 		pg.unsent = false
 	default:
 		log.Print("connection is not accepting drawings")

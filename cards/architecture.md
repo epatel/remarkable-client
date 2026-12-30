@@ -34,13 +34,25 @@ One JSON object per line on the app's stdin and stdout. `png` and `pages` are ba
 | Direction | `type` | Other fields |
 |---|---|---|
 | tablet to Mac | `ready` | sent once, when the screen is up |
-| tablet to Mac | `drawing` | `png`, `page`, `on_reply` (drawn on a page from Claude); Send was pressed |
+| tablet to Mac | `drawing` | `png`, `page`, `on_reply` (drawn on a page from Claude), `ticked` (labels of ticked boxes, absent if the page has none); Send was pressed |
 | tablet to Mac | `unsent` | same as `drawing`; ink that was never sent, delivered when the app closes |
-| Mac to tablet | `show` | `pages` (PNG, 1404x1742), `text` (toolbar status) |
+| Mac to tablet | `show` | `pages` (PNG, 1404x1742), `boxes` (for each page a list of `box`, `row`, `label`), `text` (toolbar status) |
 | Mac to tablet | `status` | `text`; about 18 characters fit |
 
 The app is copied over at every start, so both sides always have the same version. Change them
 together; there is no version handling. Stdout is the protocol: the app logs to stderr.
+
+## Checkboxes
+
+A text line that starts with `[ ] ` is a checkbox. The Mac draws the empty box and the label into
+the page picture, and sends their areas in `boxes`. The tablet draws only the tick.
+
+- The pen ticks on the box only, so it can still write or circle next to it. A finger ticks
+  anywhere on the row, but only with a short tap, because a longer touch may be a palm.
+- A press on a box is an op like a stroke, and the ticked state is derived from the ops. That is why
+  Undo and Clear work on it.
+- Ticks are drawn on top of all ink. The eraser does not wipe one out, it unticks the box when it
+  lands on it. So the picture and `ticked` always agree.
 
 ## How a drawing reaches Claude
 

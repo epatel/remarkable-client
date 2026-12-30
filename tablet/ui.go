@@ -65,9 +65,11 @@ const maxPages = 40
 
 type point struct{ x, y, r float64 }
 
-// op is one undoable action: a stroke, or a clear of everything before it.
+// op is one undoable action: a stroke, a press on a checkbox, or a clear of
+// everything before it.
 type op struct {
 	clear  bool
+	toggle *checkbox
 	tool   *tool
 	points []point
 }
@@ -75,6 +77,7 @@ type op struct {
 // page is a sheet to draw on. bg is a picture from Claude, or nil for blank paper.
 type page struct {
 	bg     *image.Gray
+	boxes  []*checkbox // on bg
 	ops    []op
 	unsent bool
 }
@@ -158,7 +161,7 @@ func (u *ui) next() {
 		if u.page().bg == nil && u.blank() {
 			return
 		}
-		u.add(nil)
+		u.add(&page{})
 	}
 	u.goTo(u.cur + 1)
 }
@@ -170,11 +173,11 @@ func (u *ui) prev() {
 }
 
 // add appends a page without switching to it.
-func (u *ui) add(bg *image.Gray) {
+func (u *ui) add(p *page) {
 	if len(u.pages) >= maxPages {
 		u.dropOldest()
 	}
-	u.pages = append(u.pages, &page{bg: bg})
+	u.pages = append(u.pages, p)
 }
 
 // dropOldest removes the oldest page that holds nothing unsent and isn't on screen.
@@ -191,10 +194,11 @@ func (u *ui) dropOldest() {
 	}
 }
 
-// addPictures appends Claude's pages and shows the first of them.
-func (u *ui) addPictures(pngs [][]byte) error {
-	var bgs []*image.Gray
-	for _, b := range pngs {
+// addPictures appends Claude's pages and shows the first of them. boxes holds the
+// checkboxes of each page.
+func (u *ui) addPictures(pngs [][]byte, boxes [][]*checkbox) error {
+	var added []*page
+	for i, b := range pngs {
 		src, err := png.Decode(bytes.NewReader(b))
 		if err != nil {
 			return err
@@ -202,19 +206,23 @@ func (u *ui) addPictures(pngs [][]byte) error {
 		bg := image.NewGray(image.Rect(0, 0, screenW, screenH-toolbarH))
 		draw.Draw(bg, bg.Rect, image.White, image.Point{}, draw.Src)
 		draw.Draw(bg, bg.Rect, src, src.Bounds().Min, draw.Over)
-		bgs = append(bgs, bg)
+		p := &page{bg: bg}
+		if i < len(boxes) {
+			p.boxes = boxes[i]
+		}
+		added = append(added, p)
 	}
-	if len(bgs) == 0 {
+	if len(added) == 0 {
 		return nil
 	}
 	// Take the place of blank paper nobody has used, such as the first page.
 	if last := len(u.pages) - 1; u.pages[last].bg == nil && len(u.pages[last].ops) == 0 {
 		u.pages = u.pages[:last]
 	}
-	for _, bg := range bgs {
-		u.add(bg)
+	for _, p := range added {
+		u.add(p)
 	}
-	u.goTo(max(0, len(u.pages)-len(bgs)))
+	u.goTo(max(0, len(u.pages)-len(added)))
 	return nil
 }
 
@@ -260,7 +268,7 @@ func (u *ui) beginStroke(p point, t *tool) image.Rectangle {
 	pg := u.page()
 	pg.ops = append(pg.ops, op{tool: t, points: []point{p}})
 	pg.unsent = true
-	return u.segment(p, p, t)
+	return u.ink(p, p, t)
 }
 
 func (u *ui) extendStroke(p point) image.Rectangle {
@@ -268,7 +276,16 @@ func (u *ui) extendStroke(p point) image.Rectangle {
 	o := &pg.ops[len(pg.ops)-1]
 	last := o.points[len(o.points)-1]
 	o.points = append(o.points, p)
-	return u.segment(last, p, o.tool)
+	return u.ink(last, p, o.tool)
+}
+
+// ink draws part of a stroke that is being made now.
+func (u *ui) ink(a, b point, t *tool) image.Rectangle {
+	r := u.segment(a, b, t)
+	if t.erase {
+		u.drawTicks()
+	}
+	return r
 }
 
 func (u *ui) segment(a, b point, t *tool) image.Rectangle {
@@ -342,11 +359,14 @@ func (u *ui) redraw() {
 		u.fill(canvasRect(), 255)
 	}
 	for _, o := range pg.visible() {
-		u.drawStroke(o)
+		if o.toggle == nil {
+			u.drawStroke(o)
+		}
 	}
+	u.drawTicks()
 }
 
-// visible returns the strokes since the last clear.
+// visible returns the ops since the last clear.
 func (p *page) visible() []op {
 	for i := len(p.ops) - 1; i >= 0; i-- {
 		if p.ops[i].clear {

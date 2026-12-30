@@ -43,5 +43,5 @@ ours runs, as a transient `systemd-run` unit named `claude-draw`.
 | `/dev/input/event1` | buttons: left 105, home 102, right 106, power 116 | grabbed, so the system does not also act on them |
 | `/dev/input/event2` | touch, 0-767 by 0-1023 | both axes reversed |
 
-Fingers only press toolbar buttons, and are ignored while the pen is near. That is the palm
+Fingers only press toolbar buttons and checkboxes, and are ignored while the pen is near. That is the palm
 rejection.

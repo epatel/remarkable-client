@@ -75,7 +75,7 @@ func TestPages(t *testing.T) {
 		bg.Pix[i] = 100
 	}
 	b, _ := encodePNG(bg)
-	if err := u.addPictures([][]byte{b, b}); err != nil {
+	if err := u.addPictures([][]byte{b, b}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if u.cur != 1 || len(u.pages) != 3 || !u.blank() {
@@ -93,11 +93,11 @@ func TestPages(t *testing.T) {
 	if u.img.GrayAt(300, 400).Y != 0 || !u.page().unsent {
 		t.Fatal("first page lost its ink")
 	}
-	if u.addPictures([][]byte{b, []byte("junk")}) == nil || len(u.pages) != 3 {
+	if u.addPictures([][]byte{b, []byte("junk")}, nil) == nil || len(u.pages) != 3 {
 		t.Fatal("bad picture should change nothing")
 	}
 	for i := 0; i < 2*maxPages; i++ {
-		u.addPictures([][]byte{b})
+		u.addPictures([][]byte{b}, nil)
 	}
 	if len(u.pages) != maxPages || !u.pages[0].unsent {
 		t.Fatalf("%d pages, unsent kept: %v", len(u.pages), u.pages[0].unsent)
@@ -107,13 +107,13 @@ func TestPages(t *testing.T) {
 func TestPictureReplacesUnusedPaper(t *testing.T) {
 	u, _ := newUI()
 	b, _ := encodePNG(image.NewGray(image.Rect(0, 0, screenW, screenH-toolbarH)))
-	u.addPictures([][]byte{b})
+	u.addPictures([][]byte{b}, nil)
 	if len(u.pages) != 1 || u.cur != 0 || u.page().bg == nil {
 		t.Fatalf("page %d of %d", u.cur+1, len(u.pages))
 	}
 	u.next()
 	u.beginStroke(point{300, 400, 3}, pen)
-	u.addPictures([][]byte{b})
+	u.addPictures([][]byte{b}, nil)
 	if len(u.pages) != 3 || u.cur != 2 || len(u.pages[1].ops) != 1 {
 		t.Fatal("used paper must be kept")
 	}

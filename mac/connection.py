@@ -60,6 +60,7 @@ class Drawing:
     path: pathlib.Path
     page: int
     on_reply: bool
+    ticked: list | None = None  # labels of the ticked boxes; None if the page has no boxes
 
 
 def ssh(host, command):
@@ -171,7 +172,10 @@ class Tablet:
         DRAWINGS.mkdir(exist_ok=True)
         name = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         drawing = Drawing(
-            DRAWINGS / f"{name}.png", message["page"], message.get("on_reply", False)
+            DRAWINGS / f"{name}.png",
+            message["page"],
+            message.get("on_reply", False),
+            message.get("ticked"),
         )
         drawing.path.write_bytes(base64.b64decode(message["png"]))
         if message["type"] == "unsent":

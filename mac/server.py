@@ -44,7 +44,7 @@ mcp = FastMCP(
         "you. They have a thin pen, a thick marker and a gray pen, which is meant for annotations. "
         "A <channel source=\"remarkable\"> event means they pressed Send while you were "
         "not waiting: call wait_for_drawing to get the drawing, and answer with show_on_tablet. "
-        "Writing by hand is slow, so when you need an answer, offer options they can circle "
+        "Writing by hand is slow, so when you need an answer, offer checkboxes they can tick "
         "instead of asking them to write. Ask one thing at a time. When a picture says it better, "
         "such as a preview or a diagram, show that and let them mark changes on it. "
         "Read marks as edits: a circle or tick picks, a cross-out removes, an arrow moves. If you are not "
@@ -152,13 +152,15 @@ async def show_on_tablet(text: str = "", image_path: str = "") -> str:
     The screen is grayscale e-ink, about 55 characters per line and 25 lines per page;
     longer text continues on more pages. Prefer short text and high-contrast line art.
 
-    To ask something, put the question and 2 to 5 short options on one page, each option on
-    its own line with an empty line between, so that a circle fits around one. Say "Circle one"
-    or "Circle all that apply". End with "Something else:" and leave the space below it empty
-    for handwriting.
+    To ask something, put the question and 2 to 5 short options on one page. Start each
+    option with "[ ] " to make it a checkbox that the user ticks with the pen or a finger, and
+    put an empty line between options. Say "Tick one" or "Tick all that apply": the boxes do
+    not limit it. End with "Something else:" and leave the space below it empty for
+    handwriting. wait_for_drawing then tells you which boxes are ticked.
 
     Args:
-        text: Plain text. A line starting with "# " is a heading; no other markup, no emoji.
+        text: Plain text. A line starting with "# " is a heading and one starting with
+            "[ ] " a checkbox; no other markup, no emoji.
         image_path: Absolute path of a PNG or JPEG on this computer, shown below the text.
     """
     try:
@@ -171,7 +173,8 @@ async def show_on_tablet(text: str = "", image_path: str = "") -> str:
         await tablet.send({
             "type": "show",
             "text": "From Claude",
-            "pages": [base64.b64encode(p).decode() for p in rendered],
+            "pages": [base64.b64encode(p.png()).decode() for p in rendered],
+            "boxes": [p.boxes for p in rendered],
         })
     except (TabletError, OSError) as e:
         raise ToolError(str(e)) from None
@@ -193,6 +196,8 @@ async def wait_for_drawing(timeout_minutes: float = 10) -> list:
         about = f"Sent from page {drawing.page}"
         if drawing.on_reply:
             about += ", drawn on top of a page you showed"
+        if drawing.ticked is not None:
+            about += f". Ticked boxes: {', '.join(drawing.ticked) or 'none'}"
         more = f" {len(tablet.pending)} more queued." if tablet.pending else ""
         return [f"{about}. Saved as {drawing.path}.{more}", Image(path=drawing.path)]
     if tablet.is_open:
