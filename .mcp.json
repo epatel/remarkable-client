@@ -2,7 +2,7 @@
   "mcpServers": {
     "remarkable": {
       "command": "uv",
-      "args": ["run", "--quiet", "--script", "server.py"]
+      "args": ["run", "--quiet", "--script", "mac/server.py"]
     }
   }
 }

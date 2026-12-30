@@ -32,7 +32,7 @@ One stroke or tap:
 
 ## What to check
 
-- Drive `server.py` as an MCP client over stdio. Channel events are not standard MCP, and client
+- Drive `mac/server.py` as an MCP client over stdio. Channel events are not standard MCP, and client
   libraries may reject them, so read the raw JSON lines.
 - `get_drawing` with `crop` false shows the app's own screen while it runs.
 - At the end, `systemctl is-active claude-draw xochitl` must say `inactive`, `active`. Check it also

@@ -13,7 +13,7 @@ import json
 import os
 import pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # the project folder
 BINARY = ROOT / "tablet" / "build" / "claude-draw"
 DRAWINGS = ROOT / "drawings"
 

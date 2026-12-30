@@ -4,19 +4,19 @@ How the Mac side and the tablet side fit together, and the messages between them
 
 ```mermaid
 flowchart LR
-    CC[Claude Code] <-->|MCP over stdio| S[server.py]
-    S --> P[pages.py]
-    S <--> T[tablet.py]
+    CC[Claude Code] <-->|MCP over stdio| S[mac/server.py]
+    S --> P[mac/pages.py]
+    S <--> T[mac/connection.py]
     T <-->|JSON lines over one SSH connection| A[claude-draw on the tablet]
     S -->|screenshot over SSH| F["/dev/fb0"]
 ```
 
 ## Parts
 
-- `server.py`: the MCP tools. `show_on_tablet`, `wait_for_drawing` and `close_tablet` use the
+- `mac/server.py`: the MCP tools. `show_on_tablet`, `wait_for_drawing` and `close_tablet` use the
   drawing app. `get_drawing` is separate: a screenshot of whatever is on screen, with any app.
-- `tablet.py`: copies the app to the tablet, starts it, holds the connection, queues drawings.
-- `pages.py`: lays out Claude's text and pictures as page images on the Mac. The tablet only
+- `mac/connection.py`: copies the app to the tablet, starts it, holds the connection, queues drawings.
+- `mac/pages.py`: lays out Claude's text and pictures as page images on the Mac. The tablet only
   receives finished pictures, so layout and font changes need no new tablet build. The fonts are
   macOS system fonts, and they have no emoji.
 - `tablet/`: the drawing app in Go. `ui.go` is plain drawing and page logic that also runs in

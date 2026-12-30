@@ -35,7 +35,7 @@ something fails; do not change files there).
 1. If tablet/build/claude-draw is missing in that folder, run `make build` there.
 2. Run this in the root of the current project. It registers the tool for me only, and adds no
    file to the project:
-   claude mcp add --scope local remarkable -- uv run --quiet --script /path/to/remarkable-client/server.py
+   claude mcp add --scope local remarkable -- uv run --quiet --script /path/to/remarkable-client/mac/server.py
 3. Check it with `claude mcp get remarkable`. It must say that it is connected.
 4. Tell me to quit and start again with this command, because new tools load at start:
    claude --dangerously-load-development-channels server:remarkable

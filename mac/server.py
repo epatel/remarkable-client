@@ -4,7 +4,7 @@
 # ///
 """MCP server connecting Claude to a reMarkable 1.
 
-show_on_tablet and wait_for_drawing use our own drawing app (see tablet.py).
+show_on_tablet and wait_for_drawing use our own drawing app (see connection.py).
 get_drawing only takes a screenshot, whichever app is open.
 
 It is also a Claude Code "channel": when Send is pressed and Claude isn't
@@ -27,7 +27,7 @@ from PIL import Image as PILImage
 from PIL import ImageOps
 
 import pages
-from tablet import HOSTS, Tablet, TabletError, ssh
+from connection import HOSTS, Tablet, TabletError, ssh
 
 # reMarkable 1 framebuffer: RGB565, 1408 pixels per row of which 1404 are visible.
 WIDTH, HEIGHT, STRIDE = 1404, 1872, 2816

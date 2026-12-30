@@ -12,7 +12,7 @@ tablet over SSH.
 - Test: `make test` (one test: `cd tablet && go test -run TestPages`)
 - Run: `make start`
 
-A change in the Python files takes effect after a restart of Claude Code.
+`mac/` is the Python MCP server, `tablet/` the Go app. A change in `mac/` takes effect after a restart of Claude Code.
 
 ## Cards
 
