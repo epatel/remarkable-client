@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    grid-template: "header header" minmax(96px, 20vh)
+                   "sidebar main" 1fr / 24% 1fr;
+    font: 18px/1.5 system-ui, sans-serif;
+    color: #111;
+    background: #fff;
+  }
+  header, aside, main { padding: 24px; }
+  header { grid-area: header; border-bottom: 2px solid #111; display: flex; align-items: center; }
+  aside { grid-area: sidebar; border-right: 2px solid #111; }
+  main { grid-area: main; min-width: 0; }
+  h1, h2 { margin: 0; }
+  @media (max-width: 600px) {
+    body { grid-template: "header" auto "sidebar" auto "main" 1fr / 1fr; }
+    aside { border-right: 0; border-bottom: 2px solid #111; }
+  }
+</style>
+</head>
+<body>
+  <header><h1>Header</h1></header>
+  <aside>Sidebar</aside>
+  <main><h2>Main content</h2></main>
+</body>
+</html>
