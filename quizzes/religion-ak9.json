@@ -1,0 +1,112 @@
+[
+  {
+    "question": "Vilka tre religioner kallas abrahamitiska?",
+    "options": [
+      "Hinduism, buddhism och sikhism",
+      "Judendom, kristendom och islam",
+      "Kristendom, islam och hinduism",
+      "Judendom, buddhism och islam"
+    ],
+    "answer": 1,
+    "why": "Alla tre räknar Abraham som en viktig förfader och tror på en enda gud."
+  },
+  {
+    "question": "Vilken skrift är viktigast inom judendomen?",
+    "options": [
+      "Tora",
+      "Vedaböckerna",
+      "Koranen",
+      "Tipitaka"
+    ],
+    "answer": 0,
+    "why": "Tora är de fem Moseböckerna, som också finns i den kristna Bibeln."
+  },
+  {
+    "question": "Vilket är INTE en av islams fem pelare?",
+    "options": [
+      "Att fasta under ramadan",
+      "Att ge allmosor",
+      "Att döpas",
+      "Att vallfärda till Mecka"
+    ],
+    "answer": 2,
+    "why": "De fem är trosbekännelsen, bönen, allmosan, fastan och vallfärden. Dopet är kristet."
+  },
+  {
+    "question": "Vad firar kristna på påsken?",
+    "options": [
+      "Jesu födelse",
+      "Jesu dop",
+      "Att den heliga anden kom till lärjungarna",
+      "Jesu död och uppståndelse"
+    ],
+    "answer": 3,
+    "why": "Födelsen firas på julen, och den heliga anden på pingsten."
+  },
+  {
+    "question": "Vad kallas det slutliga målet inom buddhismen?",
+    "options": [
+      "Paradiset",
+      "Nirvana",
+      "Sabbat",
+      "Bar mitzva"
+    ],
+    "answer": 1,
+    "why": "I nirvana har begäret och lidandet upphört, och man återföds inte mer."
+  },
+  {
+    "question": "Vad menas med karma inom hinduismen?",
+    "options": [
+      "Att ens handlingar påverkar framtida liv",
+      "En flod som är helig",
+      "En gud med elefanthuvud",
+      "En fest med ljus"
+    ],
+    "answer": 0,
+    "why": "Floden är Ganges, guden är Ganesha och ljusfesten är divali."
+  },
+  {
+    "question": "Vem leder den katolska kyrkan?",
+    "options": [
+      "Dalai lama",
+      "Ärkebiskopen i Uppsala",
+      "Påven",
+      "Patriarken av Konstantinopel"
+    ],
+    "answer": 2,
+    "why": "Påven är biskop i Rom och bor i Vatikanstaten."
+  },
+  {
+    "question": "Vad handlade splittringen mellan sunni och shia om från början?",
+    "options": [
+      "Vilket språk Koranen skulle ha",
+      "Om man skulle fasta",
+      "Var man skulle be",
+      "Vem som skulle leda efter Muhammed"
+    ],
+    "answer": 3,
+    "why": "Shia ansåg att Ali, Muhammeds kusin och svärson, var den rätta efterträdaren."
+  },
+  {
+    "question": "En handling är rätt om den får bra följder. Vilken etisk modell är det?",
+    "options": [
+      "Pliktetik",
+      "Konsekvensetik",
+      "Sinnelagsetik",
+      "Dygdetik"
+    ],
+    "answer": 1,
+    "why": "Pliktetiken ser till regler, sinnelagsetiken till avsikten och dygdetiken till karaktären."
+  },
+  {
+    "question": "Vad betyder sekularisering?",
+    "options": [
+      "Att religionen får mindre betydelse i samhället",
+      "Att en ny religion grundas",
+      "Att alla får samma religion",
+      "Att kyrkan styr staten"
+    ],
+    "answer": 0,
+    "why": "Sverige brukar beskrivas som ett av världens mest sekulariserade länder."
+  }
+]

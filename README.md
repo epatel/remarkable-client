@@ -22,6 +22,11 @@ echo "10.11.99.1,<tablet Wi-Fi address>" > hosts.local
 
 Run `make start` and say "let's talk on the tablet".
 
+## Quizzes
+
+`make quiz` runs a quiz from `quizzes/` on the tablet, without Claude. The questions are in Swedish.
+Close the drawing app first if Claude has it open.
+
 ## Use it in another project
 
 Start `claude` in the other project and paste this prompt, with `/path/to/remarkable-client`

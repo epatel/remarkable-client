@@ -1,0 +1,122 @@
+[
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Great_tit_(Parus_major),_Parc_du_Rouge-Cloitre,_Forêt_de_Soignes,_Brussels_(26194636951).jpg",
+    "options": [
+      "Blåmes",
+      "Talgoxe",
+      "Entita",
+      "Nötväcka"
+    ],
+    "answer": 1,
+    "why": "Talgoxen har svart huvud, vit kind och ett svart band längs den gula magen."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Bullfinch_male.jpg",
+    "options": [
+      "Bofink",
+      "Rödhake",
+      "Domherre",
+      "Steglits"
+    ],
+    "answer": 2,
+    "why": "Svart hätta och kort, tjock näbb. Hanen är röd på bröstet."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Il_pescatore_solitario.jpg",
+    "options": [
+      "Gråhäger",
+      "Trana",
+      "Stork",
+      "Rördrom"
+    ],
+    "answer": 0,
+    "why": "Hägern flyger med böjd hals, tranan och storken med rak."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Great_spotted_woodpecker_(Dendrocopos_major)_male_Drenthe.jpg",
+    "options": [
+      "Gröngöling",
+      "Spillkråka",
+      "Mindre hackspett",
+      "Större hackspett"
+    ],
+    "answer": 3,
+    "why": "De stora vita fläckarna på skuldrorna saknas hos mindre hackspett."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Northern-Lapwing-Vanellus-vanellus.jpg",
+    "options": [
+      "Ljungpipare",
+      "Tofsvipa",
+      "Storspov",
+      "Tofsmes"
+    ],
+    "answer": 1,
+    "why": "Den långa, tunna tofsen avslöjar den. Den trivs på åkrar och strandängar."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Common_crane_grus_grus.jpg",
+    "options": [
+      "Stork",
+      "Gråhäger",
+      "Trana",
+      "Knölsvan"
+    ],
+    "answer": 2,
+    "why": "De yviga fjädrarna baktill är typiska. Många rastar vid Hornborgasjön på våren."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Bombycilla_garrulus,_Novosibirsk_1.jpg",
+    "options": [
+      "Sidensvans",
+      "Lavskrika",
+      "Nötskrika",
+      "Stare"
+    ],
+    "answer": 0,
+    "why": "Den har tofs och svart haklapp, och äter gärna rönnbär i stora flockar."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Strix_aluco_3_(Martin_Mecnarowski).jpg",
+    "options": [
+      "Berguv",
+      "Hornuggla",
+      "Fjälluggla",
+      "Kattuggla"
+    ],
+    "answer": 3,
+    "why": "Kattugglan har svarta ögon och inga örontofsar."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Haematopus_ostralegus_He.jpg",
+    "options": [
+      "Skata",
+      "Strandskata",
+      "Tofsvipa",
+      "Skrattmås"
+    ],
+    "answer": 1,
+    "why": "Den långa röda näbben använder den till att öppna musslor."
+  },
+  {
+    "question": "Vilken fågel är det?",
+    "photo": "Mergus_merganser_merganser_2078_(5561922560).jpg",
+    "options": [
+      "Gräsand",
+      "Ejder",
+      "Storskrake",
+      "Knipa"
+    ],
+    "answer": 2,
+    "why": "Smal näbb med krok i spetsen. Hanen är vit med mörkgrönt huvud."
+  }
+]

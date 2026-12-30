@@ -19,6 +19,9 @@ flowchart LR
 - `mac/pages.py`: lays out Claude's text and pictures as page images on the Mac. The tablet only
   receives finished pictures, so layout and font changes need no new tablet build. The fonts are
   macOS system fonts, and they have no emoji.
+- `mac/quiz.py`: runs a quiz from `quizzes/*.json` on the tablet without Claude (`make quiz`). It uses
+  `connection.py` and `pages.py` as the server does. In a question, `answer` is the index of the right
+  option, and `photo` is optional: a file name on Wikimedia Commons.
 - `tablet/`: the drawing app in Go. `ui.go` is drawing and pages. `app.go` is the event loop and
   what each pen, finger, button and message event does. Both also run in tests on the Mac, so keep
   device access out of them. `device_linux.go` is screen and input. `main_linux.go` opens the

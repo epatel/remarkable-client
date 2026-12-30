@@ -1,6 +1,10 @@
 # Drawings received from the tablet
 /drawings/
 
+# Quiz photos downloaded from Wikimedia Commons, and quizzes not to be shared
+/quizzes/images/
+/quizzes/local/
+
 # Compiled tablet app
 /tablet/build/
 

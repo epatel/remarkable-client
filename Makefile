@@ -9,6 +9,7 @@ menu:
 	echo "4 make tools                - agent tools: local changes and updates"
 	echo "5 make tools_update         - update the agent tools, then show what changed"
 	echo "6 make update_phony         - update .PHONY in Makefile"
+	echo "7 make quiz                 - run a quiz from quizzes/ on the tablet"
 
 # Runs the choice directly, not through a pipe: Claude Code needs the terminal as its stdin.
 select:
@@ -16,7 +17,7 @@ select:
 
 .SILENT:
 
-.PHONY: info menu select start build test tools tools_update update_phony 
+.PHONY: info menu select start build quiz test tools tools_update update_phony 
 
 # The tablet is a 32-bit ARM Linux machine.
 ARM := CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7
@@ -27,6 +28,9 @@ start: build
 build:
 	cd tablet && $(ARM) go build -ldflags='-s -w' -o build/claude-draw .
 	echo "built tablet/build/claude-draw"
+
+quiz: build
+	uv run --quiet --script mac/quiz.py $(QUIZ)
 
 test:
 	cd tablet && $(ARM) go vet . && go test ./...
